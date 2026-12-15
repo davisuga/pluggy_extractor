@@ -56,3 +56,20 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 References: [per-file scope](https://developers.google.com/workspace/drive/api/guides/api-specific-auth),
 [update file content](https://developers.google.com/workspace/drive/api/guides/manage-uploads),
 [refresh token expiration](https://developers.google.com/identity/protocols/oauth2#expiration).
+
+## Balances and holdings only
+
+If a transactions feed already exists, leave it unchanged. Use the same narrow
+OAuth setup above to create a separate, unshared `text/plain` file in the
+connected personal My Drive (for example, `pluggy-positions.txt`). Store its ID
+as the repository secret `GOOGLE_DRIVE_POSITIONS_FILE_ID`. Set the repository
+variable `GOOGLE_DRIVE_POSITIONS_ENABLED` to exactly `true` only after verifying
+the target. This mode is independent of `GOOGLE_DRIVE_ENABLED`.
+
+Each successful sync can now replace that file with one timestamped snapshot
+of `accounts.jsonl` (balances) and `investments.jsonl` (holdings) from the same
+run. It excludes account details and both transaction feeds; records still
+contain financial details and must stay private. The uploader checks that the
+file is owned by the OAuth account and unshared, and does not modify sharing.
+When reading, verify the source timestamp rather than assuming a live balance.
+Unset the positions variable to stop future copies.
